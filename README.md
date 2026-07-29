@@ -204,12 +204,11 @@ a P0/P1): browsable traces / Tempo ([#8](https://github.com/haeliotang/agent-run
 GHCR image publish ([#10](https://github.com/haeliotang/agent-runtime-observatory/issues/10)),
 OTel GenAI semconv ([#12](https://github.com/haeliotang/agent-runtime-observatory/issues/12))
 and a `TRACE_VERSION` migration path ([#21](https://github.com/haeliotang/agent-runtime-observatory/issues/21)),
-fully deterministic goldens ([#15](https://github.com/haeliotang/agent-runtime-observatory/issues/15)),
 and the registered accountability boundaries ([#29–#33](https://github.com/haeliotang/agent-runtime-observatory/issues?q=is%3Aissue+is%3Aopen+label%3Aboundary), see [docs/limitations.md](docs/limitations.md)).
 
 Shipped along the way: Postgres queue with `SKIP LOCKED` claims,
-retry/dead-letter/chaos, the compose stack in CI (#9), and per-item
-consumable review debt (#11).
+retry/dead-letter/chaos, the compose stack in CI (#9), per-item
+consumable review debt (#11), and content-only deterministic goldens (#15).
 
 ## Why this matters
 

@@ -3,6 +3,12 @@
 One event per line. The trace header embeds the full script and policy bundle
 so a trace is self-describing: replay needs only the trace file plus the
 workspace it was recorded against (verified by digest).
+
+Live traces and committed goldens are the same format under two policies. A
+live trace keeps its wall clock: when the run started, when each step started,
+how long it took. A committed golden is content-only: ``strip_wall_clock`` drops
+those fields before the file is written, so re-recording an unchanged example
+rewrites the same bytes and a changed golden always means a changed digest.
 """
 
 from __future__ import annotations
@@ -38,6 +44,42 @@ class TraceWriter:
 
     def close(self) -> None:
         self._fh.close()
+
+
+def strip_wall_clock(event: dict) -> dict:
+    """Drop the wall-clock and machine-speed fields from one trace event.
+
+    Everything that says *what* happened survives: digests, previews, policy
+    decisions, ids, status. Only ``task.created_at``, ``step.started_at``,
+    ``step.duration_ms``, and the ``run_end`` timestamps go, and replay never
+    compares any of them, so a golden loses no regression power by omitting
+    them. ``load_trace`` still accepts the result: the dropped fields either
+    carry a schema default or are already optional.
+    """
+    kind = event.get("type")
+    if kind == "run_start":
+        event["header"]["script"]["task"].pop("created_at", None)
+    elif kind == "step":
+        event["step"].pop("started_at", None)
+        event["step"].pop("duration_ms", None)
+    elif kind == "run_end":
+        event.pop("started_at", None)
+        event.pop("finished_at", None)
+    return event
+
+
+def write_content_only(path: Path) -> None:
+    """Rewrite a recorded trace in place under the content-only golden policy.
+
+    Recording is otherwise not idempotent: every regeneration rewrites every
+    golden with a fresh clock, and a reviewer cannot tell a real digest change
+    from timestamp churn without diffing field by field.
+    """
+    path = Path(path)
+    events = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    path.write_text(
+        "".join(json.dumps(strip_wall_clock(event), ensure_ascii=False) + "\n" for event in events)
+    )
 
 
 def load_trace(path: Path) -> tuple[dict, AgentRun]:

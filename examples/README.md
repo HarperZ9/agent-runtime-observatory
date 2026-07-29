@@ -34,3 +34,11 @@ Regenerate golden traces after an intentional behavior change:
 ```bash
 uv run python scripts/record_goldens.py
 ```
+
+Committed goldens are **content-only**: `task.created_at`, `step.started_at`,
+`step.duration_ms`, and the `run_end` timestamps are dropped before the file is
+written, because replay compares digests, errors, and policy decisions and never
+compares any of them. Live runtime traces keep their timestamps. So regenerating
+without a behavior change leaves a clean diff, and a golden that does show up in
+`git status` is a real digest change. `tests/replay/test_golden_determinism.py`
+is the gate.

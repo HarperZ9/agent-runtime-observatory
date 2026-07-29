@@ -23,6 +23,7 @@ from aro_runtime.hooks import RunHooks
 from aro_runtime.policy import Policy, PolicyEngine
 from aro_runtime.script import Script
 from aro_runtime.tools import Workspace
+from aro_runtime.trace import write_content_only
 
 
 @dataclass
@@ -74,3 +75,18 @@ def run_example(
         hooks=hooks,
         trace_path=trace_path,
     )
+
+
+def record_golden(example: Example, *, trace_path: Path | None = None) -> AgentRun:
+    """Record an example's committed golden trace.
+
+    Two things make the output a function of the example's content alone: the
+    run id is derived from the example name, so every derived object id (policy
+    decisions, evidence, artifacts) is stable across re-recordings, and the
+    written file is reduced to the content-only golden policy. Re-recording an
+    unchanged example therefore leaves a clean diff.
+    """
+    path = Path(trace_path) if trace_path else example.dir / "golden" / "trace.jsonl"
+    run = run_example(example, run_id=f"golden-{example.name}", trace_path=path)
+    write_content_only(path)
+    return run
