@@ -206,6 +206,8 @@ OTel GenAI semconv ([#12](https://github.com/haeliotang/agent-runtime-observator
 and a `TRACE_VERSION` migration path ([#21](https://github.com/haeliotang/agent-runtime-observatory/issues/21)),
 and the registered accountability boundaries ([#29–#33](https://github.com/haeliotang/agent-runtime-observatory/issues?q=is%3Aissue+is%3Aopen+label%3Aboundary), see [docs/limitations.md](docs/limitations.md)).
 
+The content-only golden change in [#15](https://github.com/haeliotang/agent-runtime-observatory/issues/15) is a bounded post-freeze external maintenance/reproducibility exception; the feature roadmap remains frozen.
+
 Shipped along the way: Postgres queue with `SKIP LOCKED` claims,
 retry/dead-letter/chaos, the compose stack in CI (#9), per-item
 consumable review debt (#11), and content-only deterministic goldens (#15).
